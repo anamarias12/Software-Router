@@ -16,6 +16,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <sys/select.h>
 
 
 int interfaces[ROUTER_NUM_INTERFACES];
@@ -26,6 +27,7 @@ int get_sock(const char *if_name)
 	int s = socket(AF_PACKET, SOCK_RAW, 768);
 	DIE(s == -1, "socket");
 
+	// added net/if.h huh ??
 	struct ifreq intf;
 	strcpy(intf.ifr_name, if_name);
 	res = ioctl(s, SIOCGIFINDEX, &intf);
@@ -44,8 +46,8 @@ int get_sock(const char *if_name)
 int send_to_link(size_t length, char *frame_data, size_t intidx)
 {
 	/*
-	 * Note that "buffer" should be at least the MTU size of the 
-	 * interface, eg 1500 bytes 
+	 * Note that "buffer" should be at least the MTU size of the
+	 * interface, eg 1500 bytes
 	 */
 	int ret;
 	ret = write(interfaces[intidx], frame_data, length);
@@ -74,6 +76,7 @@ int socket_receive_message(int sockfd, char *frame_data, size_t *len)
 
 size_t recv_from_any_link(char *frame_data, size_t *length) {
 	int res;
+	// added sys/select.h
 	fd_set set;
 
 	FD_ZERO(&set);
